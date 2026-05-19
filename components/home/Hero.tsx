@@ -1,32 +1,48 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle, Sparkles } from "lucide-react";
 import { SITE } from "@/lib/data";
 
 const Logo3D = dynamic(() => import("@/components/three/Logo3D"), { ssr: false });
 
 const words = ["Smarter.", "Faster.", "In 72 Hours."];
 
+/* ── Floating orb ── */
+function Orb({
+  size, color, top, left, delay,
+}: { size: string; color: string; top: string; left: string; delay: number }) {
+  return (
+    <motion.div
+      className="absolute rounded-full blur-[80px] pointer-events-none"
+      style={{ width: size, height: size, background: color, top, left }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: [0, 0.18, 0.1, 0.22, 0.12], scale: [1, 1.08, 1, 1.05, 1] }}
+      transition={{ delay, duration: 8, repeat: Infinity, ease: "easeInOut" }}
+    />
+  );
+}
+
+/* ── Staggered headline ── */
 function AnimatedHeadline() {
+  const reduced = useReducedMotion();
   return (
     <div className="overflow-hidden">
       <motion.h1
-        className="text-[2.4rem] leading-[1.1] sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight md:leading-[1.05] text-[#1D1D1F] dark:text-white"
+        className="text-[2.2rem] leading-[1.08] xs:text-[2.6rem] sm:text-5xl md:text-[4.5rem] lg:text-[5.5rem] xl:text-[6rem] font-bold tracking-tight text-[#1D1D1F] dark:text-white"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.3 }}
       >
-        {/* Wrap each word in whitespace-nowrap so character spans never break mid-word */}
         <span className="inline-block whitespace-nowrap">
           {"Hire".split("").map((char, i) => (
             <motion.span
               key={i}
-              initial={{ opacity: 0, y: 60 }}
+              initial={reduced ? { opacity: 1 } : { opacity: 0, y: 56 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 + i * 0.03, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ delay: 0.25 + i * 0.035, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="inline-block"
             >
               {char}
@@ -37,24 +53,23 @@ function AnimatedHeadline() {
         {words.map((word, wi) => (
           <span
             key={wi}
-            className={`inline-block whitespace-nowrap${wi === words.length - 1 ? " gradient-text" : ""}`}
+            className={`inline-block whitespace-nowrap${wi < words.length - 1 ? " mr-[0.25em]" : ""}`}
           >
             {word.split("").map((char, ci) => (
               <motion.span
                 key={ci}
-                initial={{ opacity: 0, y: 60 }}
+                initial={reduced ? { opacity: 1 } : { opacity: 0, y: 56 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  delay: 0.5 + (wi * 8 + ci) * 0.025,
-                  duration: 0.5,
+                  delay: 0.45 + (wi * 10 + ci) * 0.022,
+                  duration: 0.55,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="inline-block"
+                className={`inline-block${wi === words.length - 1 ? " gradient-text" : ""}`}
               >
-                {char === " " ? " " : char}
+                {char === " " ? "\u00A0" : char}
               </motion.span>
             ))}
-            {wi < words.length - 1 && " "}
           </span>
         ))}
       </motion.h1>
@@ -62,36 +77,70 @@ function AnimatedHeadline() {
   );
 }
 
+/* ── Floating badge ── */
+function FloatingBadge({
+  className,
+  delay,
+  children,
+}: {
+  className: string;
+  delay: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <motion.div
+      className={`absolute hidden lg:flex items-center gap-2 glass rounded-2xl px-4 py-2.5 shadow-xl ${className}`}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: [0, -8, 0, -4, 0] }}
+      transition={{
+        opacity: { delay, duration: 0.5 },
+        y: { delay: delay + 0.5, duration: 6, repeat: Infinity, ease: "easeInOut" },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden bg-white dark:bg-[#0A0A0A]">
+    <section className="relative min-h-[100svh] flex items-center overflow-hidden bg-white dark:bg-[#0A0A0A]">
       {/* Background grid */}
       <div
-        className="absolute inset-0 opacity-[0.03] dark:opacity-[0.06]"
+        className="absolute inset-0 opacity-[0.025] dark:opacity-[0.05] pointer-events-none"
         style={{
           backgroundImage:
             "linear-gradient(#0066FF 1px, transparent 1px), linear-gradient(90deg, #0066FF 1px, transparent 1px)",
-          backgroundSize: "60px 60px",
+          backgroundSize: "64px 64px",
         }}
       />
 
-      {/* Blue glow */}
-      <div className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-[#0066FF]/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] bg-[#6366F1]/10 rounded-full blur-[100px] pointer-events-none" />
+      {/* Animated glowing orbs */}
+      <Orb size="700px" color="#0066FF" top="-10%"    left="55%"  delay={0} />
+      <Orb size="500px" color="#6366F1" top="50%"     left="-8%"  delay={1.5} />
+      <Orb size="400px" color="#06B6D4" top="60%"     left="70%"  delay={3} />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-20 pb-12 md:pt-24 md:pb-16 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-center">
-          {/* Left: Content */}
-          <div className="flex flex-col gap-6 md:gap-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12 md:pt-28 md:pb-20 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+
+          {/* ── Left: Content ── */}
+          <div className="flex flex-col gap-5 sm:gap-7 relative z-10">
             {/* Badge */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="inline-flex items-center gap-2 w-fit px-4 py-2 rounded-full bg-[#0066FF]/10 border border-[#0066FF]/20"
+              className="inline-flex items-center gap-2.5 w-fit px-4 py-2 rounded-full bg-[#0066FF]/10 border border-[#0066FF]/20"
             >
-              <span className="w-2 h-2 rounded-full bg-[#0066FF] animate-pulse" />
-              <span className="text-[#0066FF] text-sm font-medium">Powered by AI · Pan-India</span>
+              <motion.span
+                className="w-2 h-2 rounded-full bg-[#0066FF]"
+                animate={{ scale: [1, 1.4, 1], opacity: [1, 0.5, 1] }}
+                transition={{ duration: 1.8, repeat: Infinity }}
+              />
+              <Sparkles size={13} className="text-[#0066FF]" />
+              <span className="text-[#0066FF] text-xs sm:text-sm font-semibold tracking-wide">
+                Powered by AI · Pan-India Recruitment
+              </span>
             </motion.div>
 
             {/* Headline */}
@@ -99,37 +148,42 @@ export default function Hero() {
 
             {/* Subline */}
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 1.2 }}
-              className="text-base md:text-xl text-[#6E6E73] dark:text-[#A1A1A6] max-w-lg leading-relaxed"
+              transition={{ duration: 0.5, delay: 1.3 }}
+              className="text-sm sm:text-base md:text-lg text-[#6E6E73] dark:text-[#A1A1A6] max-w-md leading-relaxed"
             >
-              India&apos;s premium recruitment firm. AI-powered matching. 3,400+ placements. 94% fulfillment
-              rate. Trusted by Scaler, upGrad, Great Learning and 240+ more.
+              India&apos;s premium recruitment firm. AI-powered matching. 3,400+ placements. 94%
+              fulfillment rate. Trusted by Scaler, upGrad, Great Learning and 240+ more.
             </motion.p>
 
             {/* CTAs */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 1.4 }}
-              className="flex flex-wrap gap-3"
+              transition={{ duration: 0.5, delay: 1.5 }}
+              className="flex flex-col xs:flex-row flex-wrap gap-3"
             >
               <Link
                 href="/submit-role"
-                className="relative group flex items-center gap-2 bg-[#0066FF] text-white font-semibold px-6 py-3.5 rounded-full hover:bg-[#004FCC] transition-all duration-200 hover:scale-[1.02] shadow-lg shadow-[#0066FF]/25"
+                className="relative group inline-flex items-center justify-center gap-2 bg-[#0066FF] text-white font-bold px-7 py-3.5 rounded-full hover:bg-[#004FCC] transition-all duration-250 shadow-lg shadow-[#0066FF]/30 hover:shadow-xl hover:shadow-[#0066FF]/40 hover:scale-[1.03] active:scale-[0.97] overflow-hidden text-sm sm:text-base"
               >
-                <span className="absolute inset-0 rounded-full bg-white/20 scale-0 group-hover:scale-100 transition-transform duration-300" />
+                <motion.span
+                  className="absolute inset-0 bg-white/15 rounded-full"
+                  initial={{ scale: 0, opacity: 0 }}
+                  whileHover={{ scale: 2, opacity: 1 }}
+                  transition={{ duration: 0.4 }}
+                />
                 Submit a Role
-                <ArrowRight size={16} />
+                <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform duration-200" />
               </Link>
               <a
                 href={`https://wa.me/${SITE.whatsapp.replace("+", "")}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 bg-transparent border border-[#D2D2D7] dark:border-[#3D3D3D] text-[#1D1D1F] dark:text-white font-semibold px-6 py-3.5 rounded-full hover:border-[#0066FF] hover:text-[#0066FF] transition-all duration-200"
+                className="inline-flex items-center justify-center gap-2 bg-transparent border border-[#D2D2D7] dark:border-[#3D3D3D] text-[#1D1D1F] dark:text-white font-semibold px-7 py-3.5 rounded-full hover:border-[#0066FF] hover:text-[#0066FF] hover:bg-[#0066FF]/5 transition-all duration-200 active:scale-[0.97] text-sm sm:text-base"
               >
-                <MessageCircle size={16} />
+                <MessageCircle size={15} />
                 WhatsApp Us
               </a>
             </motion.div>
@@ -138,33 +192,53 @@ export default function Hero() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 1.8 }}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[#6E6E73] dark:text-[#6E6E73]"
+              transition={{ duration: 0.5, delay: 1.9 }}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6E6E73] dark:text-[#6E6E73]"
             >
-              <span className="flex items-center gap-1">
-                <span className="text-[#0066FF]">✓</span> 90-day free replacement
-              </span>
-              <span className="hidden sm:block w-px h-3 bg-[#D2D2D7] dark:bg-[#3D3D3D]" />
-              <span className="flex items-center gap-1">
-                <span className="text-[#0066FF]">✓</span> 100% free for candidates
-              </span>
-              <span className="hidden sm:block w-px h-3 bg-[#D2D2D7] dark:bg-[#3D3D3D]" />
-              <span className="flex items-center gap-1">
-                <span className="text-[#0066FF]">✓</span> Since 2019
-              </span>
+              {[
+                "90-day free replacement",
+                "100% free for candidates",
+                "Since 2019",
+              ].map((item, i) => (
+                <span key={item} className="flex items-center gap-1.5">
+                  {i > 0 && <span className="hidden sm:block w-px h-3 bg-[#D2D2D7] dark:bg-[#3D3D3D] -mx-1" />}
+                  <span className="text-[#0066FF] font-bold">✓</span>
+                  {item}
+                </span>
+              ))}
             </motion.div>
           </div>
 
-          {/* Right: 3D Logo */}
+          {/* ── Right: 3D Logo + Floating Badges ── */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.88 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative h-[320px] sm:h-[420px] lg:h-[600px]"
+            transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="relative h-[280px] xs:h-[340px] sm:h-[420px] lg:h-[600px]"
           >
             <Logo3D />
+
             {/* Glow under 3D */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-12 bg-[#0066FF]/30 blur-2xl rounded-full" />
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-10 bg-[#0066FF]/25 blur-2xl rounded-full" />
+
+            {/* Floating info badges */}
+            <FloatingBadge className="top-[12%] -left-4 xl:-left-10" delay={1.8}>
+              <div className="w-8 h-8 rounded-full bg-[#0066FF] flex items-center justify-center text-white text-xs font-bold">94</div>
+              <div>
+                <div className="text-white text-xs font-bold">Fulfillment Rate</div>
+                <div className="text-[#A1A1A6] text-[10px]">Across all roles</div>
+              </div>
+            </FloatingBadge>
+
+            <FloatingBadge className="bottom-[20%] -right-4 xl:-right-8" delay={2.1}>
+              <div className="w-8 h-8 rounded-full bg-[#6366F1]/20 border border-[#6366F1]/40 flex items-center justify-center">
+                <span className="text-[#6366F1] text-xs font-bold">⚡</span>
+              </div>
+              <div>
+                <div className="text-white text-xs font-bold">72h Hiring</div>
+                <div className="text-[#A1A1A6] text-[10px]">Average SLA</div>
+              </div>
+            </FloatingBadge>
           </motion.div>
         </div>
 
@@ -172,14 +246,14 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 2.2 }}
-          className="hidden md:flex flex-col items-center gap-2 mt-8 text-[#6E6E73]"
+          transition={{ delay: 2.4 }}
+          className="hidden md:flex flex-col items-center gap-2 mt-10 text-[#6E6E73]"
         >
-          <span className="text-xs tracking-widest uppercase">Scroll</span>
+          <span className="text-[10px] tracking-[0.2em] uppercase">Scroll</span>
           <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-            className="w-px h-10 bg-gradient-to-b from-[#0066FF] to-transparent"
+            animate={{ y: [0, 10, 0] }}
+            transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
+            className="w-px h-10 bg-gradient-to-b from-[#0066FF] to-transparent rounded-full"
           />
         </motion.div>
       </div>
